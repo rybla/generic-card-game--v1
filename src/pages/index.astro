@@ -1,8 +1,11 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import { ActionTest_User_create } from "../components/ActionTest";
+import Layout from "@/layouts/Layout.astro";
+// import { ActionTest_User_create } from "@/components/ActionTest";
 ---
 
 <Layout>
-  <ActionTest_User_create client:only />
+  <div>
+    <button>Create Game</button>
+  </div>
+  <!-- <ActionTest_User_create client:only /> -->
 </Layout>

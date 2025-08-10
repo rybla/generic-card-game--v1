@@ -1,7 +1,7 @@
-import { defineAction } from "astro:actions";
+import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro:schema";
 import { Card, Game, GameMembership, User } from "./impl";
-import { CardState, GameState, UserState } from "../ontology";
+import { CardState, GameState, UserId, UserState } from "../ontology";
 
 export const server = {
   // User
@@ -9,7 +9,8 @@ export const server = {
   User_create: defineAction({
     input: z.object({ user: UserState }),
     async handler(input, ctx) {
-      return await User.sing.create(input.user)
+      const userId = await User.sing.create(input.user);
+      ctx.session?.set("userId", userId)
     }
   }),
 
@@ -21,9 +22,19 @@ export const server = {
   }),
 
   User_get: defineAction({
-    input: z.object({ userId: z.string() }),
+    input: z.object({}),
     async handler(input, ctx) {
-      return User.sing.get(input.userId)
+      const userId = await ctx?.session?.get("userId");
+      if (!userId) throw new ActionError({
+        code: "UNAUTHORIZED",
+        message: "No userId in session",
+      });
+      const userState = User.sing.get(userId);
+      if (!userState) throw new ActionError({
+        code: "NOT_FOUND",
+        message: "User not found"
+      });
+      return userState;
     }
   }),
 

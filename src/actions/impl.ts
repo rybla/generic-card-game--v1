@@ -1,7 +1,7 @@
 import type { CardId, CardState, GameId, GameState, UserId, UserState } from "../ontology"
 
 export class User {
-  static inst: User = new User()
+  static sing: User = new User()
 
   // state
 
@@ -20,10 +20,18 @@ export class User {
   async set(userId: UserId, user: UserState): Promise<void> {
     this.users.set(userId, user);
   }
+
+  // query
+
+  get(userId: UserId): UserState | undefined {
+    return this.users.get(userId)
+  }
+
+  getAll(): Map<UserId, UserState> { return this.users }
 }
 
 export class Card {
-  static inst: Card = new Card()
+  static sing: Card = new Card()
 
   // state
 
@@ -31,7 +39,7 @@ export class Card {
 
   constructor() { }
 
-  async create(card: Card): Promise<CardId> {
+  async create(card: CardState): Promise<CardId> {
     const cardId = crypto.randomUUID();
     this.cards.set(cardId, card)
     return cardId
@@ -41,13 +49,13 @@ export class Card {
     this.cards.delete(cardId)
   }
 
-  async set(cardId: CardId, card: Card): Promise<void> {
+  async set(cardId: CardId, card: CardState): Promise<void> {
     this.cards.set(cardId, card)
   }
 }
 
 export class Game {
-  static inst: Game = new Game()
+  static sing: Game = new Game()
 
   // state
 
@@ -73,7 +81,7 @@ export class Game {
 }
 
 export class GameMembership {
-  static inst: GameMembership = new GameMembership()
+  static sing: GameMembership = new GameMembership()
 
   // state
 
